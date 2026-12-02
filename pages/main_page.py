@@ -1,19 +1,22 @@
+
 import allure
 from selenium.webdriver.common.action_chains import ActionChains
+from selenium.webdriver.support.wait import WebDriverWait
 
 from locators.main_page_locators import MainPageLocators
 from pages.base_page import BasePage
-from selenium.webdriver.support.wait import WebDriverWait
 
 
 class MainPage(BasePage):
 
     @allure.step("Нажать кнопку «Конструктор»")
     def click_constructor_button(self):
+        self.wait_for_modal_overlays()
         self.click(MainPageLocators.CONSTRUCTOR_BUTTON)
 
     @allure.step("Нажать кнопку «Лента заказов»")
     def click_order_feed_button(self):
+        self.wait_for_modal_overlays()
         self.click(MainPageLocators.ORDER_FEED_BUTTON)
 
     @allure.step("Открыть ингредиент «{ingredient_name}»")
@@ -22,6 +25,7 @@ class MainPage(BasePage):
             MainPageLocators.INGREDIENT_CARD, ingredient_name
         )
         self.scroll_to_element(locator)
+        self.wait_for_modal_overlays()
         self.click(locator)
 
     @allure.step("Получить заголовок окна с деталями ингредиента")
@@ -37,12 +41,52 @@ class MainPage(BasePage):
         locator = self.format_locator(
             MainPageLocators.INGREDIENT_CARD, ingredient_name
         )
+        self.scroll_to_element(locator)
+        self.scroll_to_element(MainPageLocators.CONSTRUCTOR_AREA)
+
         ingredient = self.wait_visible(locator)
         constructor = self.wait_visible(MainPageLocators.CONSTRUCTOR_AREA)
 
-        ActionChains(self.driver).drag_and_drop(
-            ingredient, constructor
-        ).perform()
+        if self.driver.capabilities["browserName"] == "firefox":
+            self.driver.execute_script("""
+                const source = arguments[0];
+                const target = arguments[1];
+                const dataTransfer = new DataTransfer();
+
+                source.dispatchEvent(new DragEvent('dragstart', {
+                    bubbles: true,
+                    cancelable: true,
+                    dataTransfer: dataTransfer
+                }));
+
+                target.dispatchEvent(new DragEvent('dragenter', {
+                    bubbles: true,
+                    cancelable: true,
+                    dataTransfer: dataTransfer
+                }));
+
+                target.dispatchEvent(new DragEvent('dragover', {
+                    bubbles: true,
+                    cancelable: true,
+                    dataTransfer: dataTransfer
+                }));
+
+                target.dispatchEvent(new DragEvent('drop', {
+                    bubbles: true,
+                    cancelable: true,
+                    dataTransfer: dataTransfer
+                }));
+
+                source.dispatchEvent(new DragEvent('dragend', {
+                    bubbles: true,
+                    cancelable: true,
+                    dataTransfer: dataTransfer
+                }));
+            """, ingredient, constructor)
+        else:
+            ActionChains(self.driver).drag_and_drop(
+                ingredient, constructor
+            ).perform()
 
     @allure.step("Получить счётчик ингредиента «{ingredient_name}»")
     def get_ingredient_counter(self, ingredient_name):
@@ -53,6 +97,15 @@ class MainPage(BasePage):
 
     @allure.step("Нажать кнопку «Войти в аккаунт»")
     def click_login_button(self):
+        self.wait_for_modal_overlays()
+        self.click(MainPageLocators.LOGIN_BUTTON)
+
+    @allure.step("Нажать кнопку «Оформить заказ»")
+    def click_order_button(self):
+        self.click(MainPageLocators.ORDER_BUTTON)
+
+    @allure.step("Дождаться закрытия модальных оверлеев")
+    def wait_for_modal_overlays(self):
         WebDriverWait(self.driver, 10).until(
             lambda driver: all(
                 not overlay.is_displayed()
@@ -61,8 +114,3 @@ class MainPage(BasePage):
                 )
             )
         )
-        self.click(MainPageLocators.LOGIN_BUTTON)
-
-    @allure.step("Нажать кнопку «Оформить заказ»")
-    def click_order_button(self):
-        self.click(MainPageLocators.ORDER_BUTTON)
