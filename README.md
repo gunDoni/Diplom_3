@@ -84,30 +84,18 @@ STELLAR_BURGERS_PASSWORD=your_password
 
 ## Запуск тестов
 
-Запустить все тесты:
+Запустить все тесты с сохранением результатов Allure:
 
 ```bash
-python -m pytest -v tests/test_main_page.py tests/test_feed_page.py
+python -m pytest -v tests --alluredir=allure-results
 ```
 
-## Формирование Allure-отчёта
+## Allure-отчёт
 
-Запустить тесты с сохранением результатов:
+Для просмотра отчёта выполнить:
 
 ```bash
-python -m pytest --alluredir=allure-results tests/test_main_page.py tests/test_feed_page.py
+allure serve allure-results
 ```
 
-Сформировать HTML-отчёт:
-
-```bash
-allure generate allure-results --clean -o allure-report
-```
-
-Открыть отчёт:
-
-```bash
-allure open allure-report
-```
-
-Для формирования и просмотра HTML-отчёта требуется установленный Allure Commandline.
+Для работы с отчётом требуется установленный Allure Commandline.
