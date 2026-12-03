@@ -10,7 +10,15 @@ from settings import BASE_URL, EMAIL, PASSWORD
 @pytest.fixture(params=["chrome", "firefox"], ids=["Chrome", "Firefox"])
 def driver(request):
     if request.param == "chrome":
-        browser = webdriver.Chrome()
+        options = webdriver.ChromeOptions()
+        options.add_experimental_option(
+            "prefs",
+            {
+                "profile.password_manager_leak_detection": False,
+                "credentials_enable_service": False,
+            }
+        )
+        browser = webdriver.Chrome(options=options)
     else:
         browser = webdriver.Firefox()
 

@@ -22,4 +22,5 @@ class FeedPage(BasePage):
             FeedPageLocators.WORK_ORDER_NUMBER, order_number
         )
 
-        return self.wait_visible(locator).is_displayed()
+        orders = self.driver.find_elements(*locator)
+        return any(order.is_displayed() for order in orders)

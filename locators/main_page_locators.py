@@ -74,7 +74,21 @@ class MainPageLocators:
         "//button[normalize-space()='Оформить заказ']"
     )
 
+        # --- Оформленный заказ ---
+
+    ORDER_MODAL = (
+        By.XPATH,
+        "//section[contains(@class, 'Modal_modal_opened') "
+        "and .//h2[contains(@class, 'Modal_modal__title_shadow')]]"
+    )
+
+    ORDER_NUMBER = (
+        By.XPATH,
+        "//section[contains(@class, 'Modal_modal_opened')]"
+        "//h2[contains(@class, 'Modal_modal__title_shadow')]"
+    )
+
     MODAL_OVERLAYS = (
     By.CSS_SELECTOR,
     "div[class*='Modal_modal_overlay']"
-)
+    )

@@ -39,12 +39,16 @@ class FeedPageLocators:
     # Список заказов, находящихся в работе
     WORK_ORDERS_LIST = (
         By.XPATH,
-        "//div[contains(@class, 'OrderFeed_orderStatusBox')]/ul[2]"
+        "//div[contains(@class, 'OrderFeed_orderStatusBox')]"
+        "//ul[contains(@class, 'OrderFeed_orderList') "
+        "and not(contains(@class, 'OrderFeed_orderListReady'))]"
     )
 
     # Номер заказа в списке «В работе»
     WORK_ORDER_NUMBER = (
         By.XPATH,
-        "//div[contains(@class, 'OrderFeed_orderStatusBox')]/ul[2]"
+        "//div[contains(@class, 'OrderFeed_orderStatusBox')]"
+        "//ul[contains(@class, 'OrderFeed_orderList') "
+        "and not(contains(@class, 'OrderFeed_orderListReady'))]"
         "//li[normalize-space()='{}']"
     )

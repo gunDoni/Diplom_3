@@ -2,9 +2,12 @@
 import allure
 from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.support.wait import WebDriverWait
+from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.common.by import By
 
 from locators.main_page_locators import MainPageLocators
 from pages.base_page import BasePage
+from selenium.webdriver.support import expected_conditions as EC
 
 
 class MainPage(BasePage):
@@ -103,7 +106,42 @@ class MainPage(BasePage):
     @allure.step("Нажать кнопку «Оформить заказ»")
     def click_order_button(self):
         self.click(MainPageLocators.ORDER_BUTTON)
+        WebDriverWait(self.driver, 60).until(
+            EC.visibility_of_element_located(
+                MainPageLocators.ORDER_MODAL
+            )
+        )
 
+    @allure.step("Получить номер оформленного заказа")
+    def get_order_number(self):
+        WebDriverWait(self.driver, 60).until(
+            lambda driver: driver.find_element(
+                *MainPageLocators.ORDER_NUMBER
+            ).text.strip().isdigit()
+        )
+
+        return self.get_text(MainPageLocators.ORDER_NUMBER)
+
+    @allure.step("Закрыть окно оформленного заказа")
+    def close_order_modal(self):
+        self.driver.find_element(By.TAG_NAME, "body").send_keys(Keys.ESCAPE)
+
+        WebDriverWait(self.driver, 10).until(
+            EC.invisibility_of_element_located(
+                MainPageLocators.ORDER_MODAL
+            )
+        )
+
+    @allure.step("Дождаться закрытия модальных оверлеев")
+    def wait_for_modal_overlays(self):
+        WebDriverWait(self.driver, 10).until(
+            lambda driver: all(
+                not overlay.is_displayed()
+                for overlay in driver.find_elements(
+                    *MainPageLocators.MODAL_OVERLAYS
+                )
+            )
+        )
     @allure.step("Дождаться закрытия модальных оверлеев")
     def wait_for_modal_overlays(self):
         WebDriverWait(self.driver, 10).until(
