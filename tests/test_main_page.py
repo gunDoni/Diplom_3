@@ -1,14 +1,14 @@
 import allure
 
+from helpers.ingredient_data import BUN_NAME
 from pages.main_page import MainPage
 from settings import BASE_URL
 
 
-BUN_NAME = "Краторная булка N-200i"
-
-
 @allure.title("Переход в конструктор по кнопке «Конструктор»")
-@allure.description("Проверяем переход на страницу конструктора из ленты заказов.")
+@allure.description(
+    "Проверяем переход на страницу конструктора из ленты заказов."
+)
 def test_constructor_button_opens_constructor(driver):
     main_page = MainPage(driver)
 
@@ -22,7 +22,9 @@ def test_constructor_button_opens_constructor(driver):
 
 
 @allure.title("Переход в ленту заказов по кнопке «Лента заказов»")
-@allure.description("Проверяем переход на страницу ленты заказов.")
+@allure.description(
+    "Проверяем переход на страницу ленты заказов."
+)
 def test_order_feed_button_opens_feed(driver):
     main_page = MainPage(driver)
 
@@ -33,7 +35,9 @@ def test_order_feed_button_opens_feed(driver):
 
 
 @allure.title("Открытие окна с деталями ингредиента")
-@allure.description("Проверяем, что при нажатии на ингредиент открывается окно с его деталями.")
+@allure.description(
+    "Проверяем, что при нажатии на ингредиент открывается окно с его деталями."
+)
 def test_click_ingredient_opens_modal(driver):
     main_page = MainPage(driver)
 
@@ -43,7 +47,9 @@ def test_click_ingredient_opens_modal(driver):
 
 
 @allure.title("Закрытие окна с деталями ингредиента")
-@allure.description("Проверяем закрытие окна с деталями ингредиента по кнопке закрытия.")
+@allure.description(
+    "Проверяем закрытие окна с деталями ингредиента по кнопке закрытия."
+)
 def test_close_ingredient_modal(driver):
     main_page = MainPage(driver)
 
@@ -51,9 +57,10 @@ def test_close_ingredient_modal(driver):
     main_page.close_ingredient_modal()
 
 
-
 @allure.title("Увеличение счётчика после добавления ингредиента")
-@allure.description("Проверяем, что после добавления ингредиента в конструктор его счётчик увеличивается.")
+@allure.description(
+    "Проверяем, что после добавления ингредиента в конструктор его счётчик увеличивается."
+)
 def test_add_ingredient_increases_counter(driver):
     main_page = MainPage(driver)
 
