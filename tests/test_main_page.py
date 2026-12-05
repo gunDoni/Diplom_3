@@ -56,6 +56,8 @@ def test_close_ingredient_modal(driver):
     main_page.click_ingredient(BUN_NAME)
     main_page.close_ingredient_modal()
 
+    assert not main_page.is_ingredient_modal_visible()
+
 
 @allure.title("Увеличение счётчика после добавления ингредиента")
 @allure.description(

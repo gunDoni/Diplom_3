@@ -129,3 +129,9 @@ class MainPage(BasePage):
             lambda: self.get_ingredient_counter(ingredient_name) > previous_count,
             timeout
         )
+
+    @allure.step("Проверить отображение окна с деталями ингредиента")
+    def is_ingredient_modal_visible(self):
+        return self.is_element_visible(
+            MainPageLocators.INGREDIENT_MODAL
+        )
