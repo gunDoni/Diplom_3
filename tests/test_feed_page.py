@@ -1,0 +1,81 @@
+import allure
+
+from helpers.order_helpers import create_order
+from pages.main_page import MainPage
+from pages.feed_page import FeedPage
+from locators.feed_page_locators import FeedPageLocators
+
+
+class TestFeedPage:
+
+    @allure.title("Увеличение счётчика выполненных заказов за всё время")
+    @allure.description(
+        "Проверяем увеличение общего счётчика после создания заказа."
+    )
+    def test_total_orders_count_increases(self, authorized_user):
+        driver = authorized_user
+        main_page = MainPage(driver)
+        feed_page = FeedPage(driver)
+
+        main_page.click_order_feed_button()
+        feed_page.wait_visible(FeedPageLocators.ORDER_FEED_TITLE)
+
+        count_before = feed_page.get_total_orders_count()
+
+        main_page.click_constructor_button()
+        create_order(main_page)
+        main_page.click_order_feed_button()
+
+        feed_page.wait_for_total_orders_count_increase(
+            count_before,
+            timeout=60
+        )
+
+        assert feed_page.get_total_orders_count() > count_before
+
+    @allure.title("Увеличение счётчика выполненных заказов за сегодня")
+    @allure.description(
+        "Проверяем увеличение счётчика заказов за сегодня после создания заказа."
+    )
+    def test_today_orders_count_increases(self, authorized_user):
+        driver = authorized_user
+        main_page = MainPage(driver)
+        feed_page = FeedPage(driver)
+
+        main_page.click_order_feed_button()
+        feed_page.wait_visible(FeedPageLocators.ORDER_FEED_TITLE)
+
+        count_before = feed_page.get_today_orders_count()
+
+        main_page.click_constructor_button()
+        create_order(main_page)
+        main_page.click_order_feed_button()
+
+        feed_page.wait_for_today_orders_count_increase(
+            count_before,
+            timeout=60
+        )
+
+        assert feed_page.get_today_orders_count() > count_before
+
+    @allure.title("Появление номера заказа в разделе «В работе»")
+    @allure.description(
+        "Проверяем, что после оформления заказа его номер отображается "
+        "в разделе «В работе»."
+    )
+    def test_order_appears_in_work_list(self, authorized_user):
+        driver = authorized_user
+        main_page = MainPage(driver)
+        feed_page = FeedPage(driver)
+
+        order_number = create_order(main_page)
+
+        main_page.click_order_feed_button()
+        feed_page.wait_visible(FeedPageLocators.ORDER_FEED_TITLE)
+
+        feed_page.wait_for_order_in_work(
+            order_number,
+            timeout=60
+        )
+
+        assert feed_page.is_order_in_work(order_number)
