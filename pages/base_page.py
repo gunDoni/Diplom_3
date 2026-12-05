@@ -1,6 +1,7 @@
 import allure
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.wait import WebDriverWait
+from selenium.webdriver.common.action_chains import ActionChains
 
 
 class BasePage:
@@ -8,10 +9,11 @@ class BasePage:
         self.driver = driver
 
     @allure.step("Дождаться видимости элемента {locator}")
-    def wait_visible(self, locator):
-        return WebDriverWait(self.driver, 10).until(
+    def wait_visible(self, locator, timeout=10):
+        return WebDriverWait(self.driver, timeout).until(
             EC.visibility_of_element_located(locator)
         )
+
 
     @allure.step("Прокрутить страницу к элементу {locator}")
     def scroll_to_element(self, locator):
@@ -57,3 +59,52 @@ class BasePage:
     @allure.step("Получить текущий URL")
     def get_current_url(self):
         return self.driver.current_url
+
+    def find_elements(self, locator):
+        return self.driver.find_elements(*locator)
+
+
+    def wait_invisible(self, locator, timeout=10):
+        return WebDriverWait(self.driver, timeout).until(
+            EC.invisibility_of_element_located(locator)
+        )
+
+
+    def wait_all_invisible(self, locator, timeout=10):
+        return WebDriverWait(self.driver, timeout).until(
+            lambda driver: all(
+                not element.is_displayed()
+                for element in driver.find_elements(*locator)
+            )
+        )
+
+
+    def get_browser_name(self):
+        return self.driver.capabilities["browserName"]
+
+
+    def execute_script(self, script, *args):
+        return self.driver.execute_script(script, *args)
+
+
+    def drag_and_drop(self, source, target):
+        ActionChains(self.driver).drag_and_drop(
+            source, target
+        ).perform()
+
+
+    def send_keys(self, locator, keys):
+        self.wait_visible(locator).send_keys(keys)
+
+
+    def wait_for_numeric_text(self, locator, timeout=10):
+        return WebDriverWait(self.driver, timeout).until(
+            lambda driver: driver.find_element(
+                *locator
+            ).text.strip().isdigit()
+        )
+
+    def wait_for_condition(self, condition, timeout=10):
+        return WebDriverWait(self.driver, timeout).until(
+            lambda _: condition()
+        )

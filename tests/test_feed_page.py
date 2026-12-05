@@ -1,5 +1,4 @@
 import allure
-from selenium.webdriver.support.wait import WebDriverWait
 
 from pages.main_page import MainPage
 from pages.feed_page import FeedPage
@@ -38,8 +37,9 @@ def test_total_orders_count_increases(authorized_user):
     create_order(main_page)
     main_page.click_order_feed_button()
 
-    WebDriverWait(driver, 60).until(
-        lambda d: feed_page.get_total_orders_count() > count_before
+    feed_page.wait_for_total_orders_count_increase(
+        count_before,
+        timeout=60
     )
 
     assert feed_page.get_total_orders_count() > count_before
@@ -61,8 +61,9 @@ def test_today_orders_count_increases(authorized_user):
     create_order(main_page)
     main_page.click_order_feed_button()
 
-    WebDriverWait(driver, 60).until(
-        lambda d: feed_page.get_today_orders_count() > count_before
+    feed_page.wait_for_today_orders_count_increase(
+        count_before,
+        timeout=60
     )
 
     assert feed_page.get_today_orders_count() > count_before
@@ -80,8 +81,9 @@ def test_order_appears_in_work_list(authorized_user):
     main_page.click_order_feed_button()
     feed_page.wait_visible(FeedPageLocators.ORDER_FEED_TITLE)
 
-    WebDriverWait(driver, 60).until(
-        lambda d: feed_page.is_order_in_work(order_number)
+    feed_page.wait_for_order_in_work(
+        order_number,
+        timeout=60
     )
 
     assert feed_page.is_order_in_work(order_number)

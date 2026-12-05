@@ -1,10 +1,7 @@
 import allure
-from selenium.webdriver.support.wait import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
 
 from pages.main_page import MainPage
 from settings import BASE_URL
-from locators.main_page_locators import MainPageLocators
 
 
 BUN_NAME = "Краторная булка N-200i"
@@ -53,11 +50,6 @@ def test_close_ingredient_modal(driver):
     main_page.click_ingredient(BUN_NAME)
     main_page.close_ingredient_modal()
 
-    WebDriverWait(driver, 10).until(
-        EC.invisibility_of_element_located(
-            MainPageLocators.INGREDIENT_MODAL
-        )
-    )
 
 
 @allure.title("Увеличение счётчика после добавления ингредиента")
@@ -68,8 +60,10 @@ def test_add_ingredient_increases_counter(driver):
     counter_before = main_page.get_ingredient_counter(BUN_NAME)
     main_page.add_ingredient_to_constructor(BUN_NAME)
 
-    WebDriverWait(driver, 10).until(
-        lambda d: main_page.get_ingredient_counter(BUN_NAME) > counter_before
+    main_page.wait_for_ingredient_counter_increase(
+        BUN_NAME,
+        counter_before,
+        timeout=10
     )
 
     assert main_page.get_ingredient_counter(BUN_NAME) > counter_before

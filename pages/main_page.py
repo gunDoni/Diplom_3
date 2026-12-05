@@ -1,13 +1,9 @@
-
 import allure
-from selenium.webdriver.common.action_chains import ActionChains
-from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.common.by import By
 
 from locators.main_page_locators import MainPageLocators
 from pages.base_page import BasePage
-from selenium.webdriver.support import expected_conditions as EC
 
 
 class MainPage(BasePage):
@@ -38,6 +34,7 @@ class MainPage(BasePage):
     @allure.step("Закрыть окно с деталями ингредиента")
     def close_ingredient_modal(self):
         self.click(MainPageLocators.MODAL_CLOSE_BUTTON)
+        self.wait_invisible(MainPageLocators.INGREDIENT_MODAL)
 
     @allure.step("Перетащить ингредиент «{ingredient_name}» в конструктор")
     def add_ingredient_to_constructor(self, ingredient_name):
@@ -50,8 +47,8 @@ class MainPage(BasePage):
         ingredient = self.wait_visible(locator)
         constructor = self.wait_visible(MainPageLocators.CONSTRUCTOR_AREA)
 
-        if self.driver.capabilities["browserName"] == "firefox":
-            self.driver.execute_script("""
+        if self.get_browser_name() == "firefox":
+            self.execute_script("""
                 const source = arguments[0];
                 const target = arguments[1];
                 const dataTransfer = new DataTransfer();
@@ -87,9 +84,7 @@ class MainPage(BasePage):
                 }));
             """, ingredient, constructor)
         else:
-            ActionChains(self.driver).drag_and_drop(
-                ingredient, constructor
-            ).perform()
+            self.drag_and_drop(ingredient, constructor)
 
     @allure.step("Получить счётчик ингредиента «{ingredient_name}»")
     def get_ingredient_counter(self, ingredient_name):
@@ -106,49 +101,31 @@ class MainPage(BasePage):
     @allure.step("Нажать кнопку «Оформить заказ»")
     def click_order_button(self):
         self.click(MainPageLocators.ORDER_BUTTON)
-        WebDriverWait(self.driver, 60).until(
-            EC.visibility_of_element_located(
-                MainPageLocators.ORDER_MODAL
-            )
-        )
+        self.wait_visible(MainPageLocators.ORDER_MODAL, timeout=60)
 
     @allure.step("Получить номер оформленного заказа")
     def get_order_number(self):
-        WebDriverWait(self.driver, 60).until(
-            lambda driver: driver.find_element(
-                *MainPageLocators.ORDER_NUMBER
-            ).text.strip().isdigit()
+        self.wait_for_numeric_text(
+            MainPageLocators.ORDER_NUMBER,
+            timeout=60
         )
 
         return self.get_text(MainPageLocators.ORDER_NUMBER)
 
     @allure.step("Закрыть окно оформленного заказа")
     def close_order_modal(self):
-        self.driver.find_element(By.TAG_NAME, "body").send_keys(Keys.ESCAPE)
-
-        WebDriverWait(self.driver, 10).until(
-            EC.invisibility_of_element_located(
-                MainPageLocators.ORDER_MODAL
-            )
-        )
+        self.send_keys((By.TAG_NAME, "body"), Keys.ESCAPE)
+        self.wait_invisible(MainPageLocators.ORDER_MODAL)
 
     @allure.step("Дождаться закрытия модальных оверлеев")
     def wait_for_modal_overlays(self):
-        WebDriverWait(self.driver, 10).until(
-            lambda driver: all(
-                not overlay.is_displayed()
-                for overlay in driver.find_elements(
-                    *MainPageLocators.MODAL_OVERLAYS
-                )
-            )
-        )
-    @allure.step("Дождаться закрытия модальных оверлеев")
-    def wait_for_modal_overlays(self):
-        WebDriverWait(self.driver, 10).until(
-            lambda driver: all(
-                not overlay.is_displayed()
-                for overlay in driver.find_elements(
-                    *MainPageLocators.MODAL_OVERLAYS
-                )
-            )
+        self.wait_all_invisible(MainPageLocators.MODAL_OVERLAYS)
+
+    @allure.step("Дождаться увеличения счётчика ингредиента «{ingredient_name}»")
+    def wait_for_ingredient_counter_increase(
+        self, ingredient_name, previous_count, timeout=10
+    ):
+        return self.wait_for_condition(
+            lambda: self.get_ingredient_counter(ingredient_name) > previous_count,
+            timeout
         )

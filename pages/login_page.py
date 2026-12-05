@@ -1,6 +1,4 @@
 import allure
-from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.support.wait import WebDriverWait
 
 from locators.login_page_locators import LoginPageLocators
 from pages.base_page import BasePage
@@ -30,8 +28,4 @@ class LoginPage(BasePage):
         self.enter_password(password)
         self.click_login_button()
 
-        WebDriverWait(self.driver, 10).until(
-            EC.invisibility_of_element_located(
-                LoginPageLocators.LOGIN_FORM
-            )
-        )
+        self.wait_invisible(LoginPageLocators.LOGIN_FORM)
